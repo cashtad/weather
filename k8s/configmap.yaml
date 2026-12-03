@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: weather-config
+  namespace: weather-dashboard
+data:
+  DB_NAME: weather
+  DB_USER: weather
+  DB_HOST: postgres
