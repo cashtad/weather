@@ -308,6 +308,49 @@ class WeatherApplicationTests {
     }
 
     @Test
+    void ownerCanRenameFavorite() throws Exception {
+        FavoriteLocation location = favorite(user);
+        String path = "/api/v1/favorites/" + location.getId();
+
+        mvc.perform(patch(path).header("Authorization", bearer).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"displayName\":\"Home\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(location.getId().toString()))
+                .andExpect(jsonPath("$.name").value("City"))
+                .andExpect(jsonPath("$.displayName").value("Home"));
+
+        mvc.perform(get("/api/v1/favorites").header("Authorization", bearer))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(location.getId().toString()))
+                .andExpect(jsonPath("$[0].displayName").value("Home"));
+    }
+
+    @Test
+    void otherUsersFavoriteCannotBeRenamed() throws Exception {
+        User other = User.builder().id(UUID.randomUUID()).build();
+        FavoriteLocation location = favorite(other);
+        String path = "/api/v1/favorites/" + location.getId();
+
+        error(mvc.perform(patch(path).header("Authorization", bearer).contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"displayName\":\"Home\"}")),
+                404, "HTTP_404", path);
+        assertThat(location.getDisplayName()).isEqualTo("City");
+    }
+
+    @Test
+    void favoriteRenameRejectsInvalidDisplayNames() throws Exception {
+        FavoriteLocation location = favorite(user);
+        String path = "/api/v1/favorites/" + location.getId();
+
+        for (String displayName : List.of("   ", "a".repeat(256))) {
+            error(mvc.perform(patch(path).header("Authorization", bearer).contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"displayName\":\"" + displayName + "\"}")),
+                    400, "VALIDATION_ERROR", path);
+        }
+        assertThat(location.getDisplayName()).isEqualTo("City");
+    }
+
+    @Test
     void ownerCanDeleteFavorite() throws Exception {
         FavoriteLocation location = favorite(user);
         mvc.perform(delete("/api/v1/favorites/" + location.getId()).header("Authorization", bearer))

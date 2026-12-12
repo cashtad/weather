@@ -230,6 +230,7 @@ All paths below are available through the Nginx host port.
 | `POST /api/v1/auth/register`, `POST /api/v1/auth/login` | Public. Accept JSON with `email` and `password` and return a JWT. |
 | `GET /api/v1/user/me` | Bearer JWT. Returns the signed-in user's profile. |
 | `GET /api/v1/favorites`, `POST /api/v1/favorites` | Bearer JWT. List or save locations for the signed-in user. |
+| `PATCH /api/v1/favorites/{id}` | Bearer JWT. Rename a saved location by UUID. Accepts JSON with `displayName` and returns the updated favorite. |
 | `DELETE /api/v1/favorites/{id}` | Bearer JWT. Remove a saved location by UUID. |
 
 ## Docker Operations

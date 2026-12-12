@@ -7,6 +7,7 @@ import com.example.weather.entity.User;
 import com.example.weather.repository.FavoriteLocationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
@@ -45,13 +46,22 @@ public class FavoriteLocationService {
         return toResponse(repository.save(entity));
     }
 
-    public void delete(UUID id) {
-        User user = userService.getCurrentUser();
-        FavoriteLocation location = repository.findById(id)
-                .filter(l -> l.getUser().getId().equals(user.getId()))
-                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Favorite location not found"));
+    @Transactional
+    public FavoriteLocationResponse rename(UUID id, String displayName) {
+        FavoriteLocation location = findOwnedLocation(id);
+        location.setDisplayName(displayName);
+        return toResponse(location);
+    }
 
-        repository.delete(location);
+    public void delete(UUID id) {
+        repository.delete(findOwnedLocation(id));
+    }
+
+    private FavoriteLocation findOwnedLocation(UUID id) {
+        User user = userService.getCurrentUser();
+        return repository.findById(id)
+                .filter(location -> location.getUser().getId().equals(user.getId()))
+                .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "Favorite location not found"));
     }
 
     private FavoriteLocationResponse toResponse(FavoriteLocation entity) {

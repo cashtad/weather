@@ -2,6 +2,7 @@ package com.example.weather.controller;
 
 import com.example.weather.dto.FavoriteLocationRequest;
 import com.example.weather.dto.FavoriteLocationResponse;
+import com.example.weather.dto.FavoriteLocationUpdateRequest;
 import com.example.weather.service.FavoriteLocationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,12 @@ public class FavoriteLocationController {
     @PostMapping
     public FavoriteLocationResponse add(@Valid @RequestBody FavoriteLocationRequest request) {
         return service.add(request);
+    }
+
+    @PatchMapping("/{id}")
+    public FavoriteLocationResponse rename(@PathVariable UUID id,
+                                           @Valid @RequestBody FavoriteLocationUpdateRequest request) {
+        return service.rename(id, request.displayName());
     }
 
     @DeleteMapping("/{id}")
