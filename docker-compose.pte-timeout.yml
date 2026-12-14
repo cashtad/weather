@@ -1,0 +1,4 @@
+services:
+  frontend:
+    volumes:
+      - ./pte/nginx/timeout.conf:/etc/nginx/conf.d/pte-timeout.conf:ro

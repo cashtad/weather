@@ -1,0 +1,50 @@
+services:
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: pte
+      OPENWEATHER_BASE_URL: http://openweather-mock:8080
+      OPENWEATHER_API_KEY: pte-local-mock
+    depends_on:
+      openweather-mock:
+        condition: service_healthy
+
+  openweather-mock:
+    image: python:3.13-alpine
+    command: ["python", "/pte/openweather/mock.py"]
+    volumes:
+      - ./pte:/pte:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - ./pte/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    depends_on:
+      - prometheus
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./pte/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./pte/grafana/dashboards:/etc/grafana/dashboards:ro
+
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: [load-test]
+    volumes:
+      - ./pte:/pte:ro
+
+volumes:
+  prometheus-data:
+  grafana-data:

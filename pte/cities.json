@@ -1,0 +1,29 @@
+[
+  {
+    "name": "Plzeň",
+    "country": "CZ",
+    "lat": 49.7384,
+    "lon": 13.3736,
+    "displayName": "Plzeň, CZ",
+    "searchNames": ["plzeň", "plzen", "pilsen"],
+    "temperature": 4
+  },
+  {
+    "name": "Prague",
+    "country": "CZ",
+    "lat": 50.0755,
+    "lon": 14.4378,
+    "displayName": "Prague, CZ",
+    "searchNames": ["prague", "praha"],
+    "temperature": 6
+  },
+  {
+    "name": "Brno",
+    "country": "CZ",
+    "lat": 49.1951,
+    "lon": 16.6068,
+    "displayName": "Brno, CZ",
+    "searchNames": ["brno"],
+    "temperature": 5
+  }
+]
