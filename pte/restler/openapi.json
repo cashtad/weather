@@ -1,0 +1,139 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Weather Dashboard Favorites API",
+    "version": "1.0.0"
+  },
+  "servers": [{ "url": "http://frontend" }],
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/api/v1/favorites": {
+      "get": {
+        "operationId": "listFavorites",
+        "responses": {
+          "200": {
+            "description": "Favorites of the authenticated user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Favorite" }
+                }
+              }
+            }
+          },
+          "401": { "description": "Authentication required" }
+        }
+      },
+      "post": {
+        "operationId": "createFavorite",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CreateFavorite" },
+              "example": { "name": "Plzen", "lat": 49.7384, "lon": 13.3736, "displayName": "Plzen" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Favorite" },
+          "400": { "description": "Invalid favorite data" },
+          "401": { "description": "Authentication required" }
+        }
+      }
+    },
+    "/api/v1/favorites/{id}": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+      ],
+      "patch": {
+        "operationId": "renameFavorite",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["displayName"],
+                "properties": { "displayName": { "type": "string", "minLength": 1, "maxLength": 255, "pattern": "\\S" } }
+              },
+              "example": { "displayName": "Home" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "$ref": "#/components/responses/Favorite" },
+          "400": { "description": "Invalid ID or display name" },
+          "401": { "description": "Authentication required" },
+          "404": { "description": "Favorite unavailable to the authenticated user" }
+        }
+      },
+      "delete": {
+        "operationId": "deleteFavorite",
+        "responses": {
+          "200": { "description": "Favorite deleted" },
+          "400": { "description": "Invalid ID" },
+          "401": { "description": "Authentication required" },
+          "404": { "description": "Favorite unavailable to the authenticated user" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    },
+    "responses": {
+      "Favorite": {
+        "description": "Favorite with its generated ID",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Favorite" } } }
+      }
+    },
+    "schemas": {
+      "CreateFavorite": {
+        "type": "object",
+        "required": ["name", "lat", "lon", "displayName"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 255, "pattern": "\\S" },
+          "country": { "type": "string", "maxLength": 10, "nullable": true },
+          "state": { "type": "string", "maxLength": 255, "nullable": true },
+          "lat": { "type": "number", "format": "double", "minimum": -90, "maximum": 90 },
+          "lon": { "type": "number", "format": "double", "minimum": -180, "maximum": 180 },
+          "displayName": { "type": "string", "minLength": 1, "maxLength": 255, "pattern": "\\S" }
+        }
+      },
+      "Favorite": {
+        "type": "object",
+        "required": ["id", "name", "lat", "lon", "displayName"],
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "country": { "type": "string", "nullable": true },
+          "state": { "type": "string", "nullable": true },
+          "lat": { "type": "number", "format": "double" },
+          "lon": { "type": "number", "format": "double" },
+          "displayName": { "type": "string" }
+        }
+      }
+    }
+  },
+  "x-restler-global-annotations": [
+    {
+      "producer_endpoint": "/api/v1/favorites",
+      "producer_method": "POST",
+      "producer_resource_name": "id",
+      "consumer_endpoint": "/api/v1/favorites/{id}",
+      "consumer_method": "PATCH",
+      "consumer_param": "id"
+    },
+    {
+      "producer_endpoint": "/api/v1/favorites",
+      "producer_method": "POST",
+      "producer_resource_name": "id",
+      "consumer_endpoint": "/api/v1/favorites/{id}",
+      "consumer_method": "DELETE",
+      "consumer_param": "id"
+    }
+  ]
+}
